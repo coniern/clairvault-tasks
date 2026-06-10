@@ -1,0 +1,217 @@
+<script>
+
+    //1、随机打乱数组
+function getArrRandom(arr){
+    var len=arr.length;
+    for(let i=0;i<len;i++){
+        let randomIndex=Math.floor(Math.random()*(len-i));
+        let temp=arr[randomIndex];
+        arr[randomIndex]=arr[len-1-i];
+        arr[len-1-i]=temp;  
+
+    }
+    return arr;
+}
+//2、JS ajax
+function ajax(method,url,callback){
+    //参数校验
+    if(typeof method !='string' || typeof url !=='string' ){
+        throw new Error('method和url必须是字符串');
+    }
+    if(typeof callback !=='function'){
+        throw new Error('callback必须是函数');
+    }
+    var xhr;
+    //创建XMLHttpRequest对象
+    if(window.XMLHttpRequest){
+        xhr=new XMLHttpRequest();
+    }else{
+        xhr=new ActiveXObject('Microsoft.XMLHTTP');
+    }
+    //统一请求方法为大写（避免传入小写 get/post 导致问题）
+    method=method.toUpperCase();
+    //设置请求方法和URL,true 表示异步
+    xhr.open(method,url,true);
+    //5. 发送请求（GET 请求传 null，POST 请求可传参数）
+    xhr.send(null);
+    //注册事件监听请求状态变化
+    xhr.onreadystatechange=function(){
+        if(xhr.readyState===4){
+            if(xhr.status===200){
+                //请求成功，调用回调函数处理响应数据
+                callback(null, xhr.responseText);
+            } else {
+                var errorMsg = xhr.status === 0
+                    ? '网络错误或请求被阻止'
+                    : '请求失败，状态码：' + xhr.status;
+                //请求失败，调用回调函数传递错误信息
+                callback(new Error(errorMsg), null);
+            }
+            
+        } 
+    }
+}
+
+//3、深拷贝
+function deepClone(obj){
+    if(typeof obj !=='object')return obj;
+    if(obj instanceof RegExp)return new RegExp(obj);
+    if(obj instanceof Date)return new Date(obj);
+    const result=Array.isArray(obj)?[]:{};
+    for(let key in obj){
+        if(obj.hasOwnProperty(key)){
+            result[key]=deepClone(obj[key]);
+        }
+    }
+    return result;
+}
+
+
+//4、节流函数
+//时间间隔内只执行一次函数
+function throttle(fn,wait){
+    let lastTime=0;
+    return function(...args){
+        const now=Date.now();
+        if(now-lastTime>=wait){
+            lastTime=now;
+            fn.apply(this,args);
+        }
+    }
+
+}
+//5、防抖函数
+//事件触发后 wait 毫秒内没有再次触发才执行函数
+function debounce(fn,wait){
+    let timeout;
+    return function(...args){
+        clearTimeout(timeout);
+        timeout=setTimeout(()=>{
+            fn.apply(this,args);
+        },wait);
+    }
+}
+
+//6、数组扁平化
+//1、递归
+function flatten(arr){
+    //使用 reduce 和递归实现数组扁平化,acc初始值[]
+    return arr.reduce((acc,val)=>{
+        //如果 val 是数组，递归调用 flatten，否则直接添加到结果中
+        return acc.concat(Array.isArray(val)?flatten(val):val);
+    },[]);
+}
+//2、使用栈
+function flatten(arr){
+    const result=[];
+    const stack=[...arr]; //复制原数组到栈中
+    while(stack.length){
+        const next=stack.pop();
+        if(Array.isArray(next)){
+            stack.push(...next); //如果是数组，展开后压入栈中
+        }else{
+            result.push(next); //如果不是数组，直接添加到结果中
+        }
+    }
+    return result.reverse(); //因为是后进先出，所以需要反转结果
+}   
+
+//7、将数组转为对象
+    function toObj(arr) {
+        let obj = {};
+        // 容错：确保传入的是数组，避免非数组调用forEach/for...of报错
+        if (!Array.isArray(arr)) return obj;
+
+        for (let item of arr) {
+            // 1. 先处理当前项：仅保留code和name，剔除children
+            if (item.name) { // 容错：确保name存在
+                obj[item.name] = {
+                    code: item.code,
+                    name: item.name
+                };
+            }
+
+            // 2. 递归处理children：把children的结果合并到obj（注意顺序！）
+            if (Array.isArray(item.children) && item.children.length > 0) {
+                // 正确顺序：原obj在前，children结果在后 → 子项不会被覆盖
+                obj = { ...obj, ...toObj(item.children) };
+            }
+        }
+        return obj;
+    }
+
+//this指向问题
+//1、普通函数调用 this指向全局对象（浏览器中是window，严格模式下是undefined）
+function foo(){
+    console.log(this);
+}
+foo(); // 输出 window 或 undefined（严格模式）  
+//2、对象方法调用 this指向调用该方法的对象
+const obj={
+    name:'obj',
+    foo:function(){
+        console.log(this.name);
+    }
+};
+obj.foo(); // 输出 'obj'
+//3、构造函数调用 this指向新创建的对象
+function Person(name){
+    this.name=name;
+}
+const person=new Person('Alice');
+console.log(person.name); // 输出 'Alice'`
+//4、箭头函数 this指向定义时所在的上下文（词法作用域）
+const obj2={
+    name:'obj2',
+    foo:()=>{
+        console.log(this.name);
+    }
+};
+obj2.foo(); // 输出 undefined（箭头函数没有自己的 this，this 指向外部作用域，在这里是全局对象）
+
+//1.普通函数+setTimeout普通回调
+    const obj1 = {
+        hello: function () {
+            console.log(this);   // obj1
+            setTimeout(function () {
+                console.log(this);   // window
+            });
+        }
+    }
+    obj1.hello();
+//2.普通函数+setTimeout箭头函数回调
+    const objj2 = {
+        hello: function () {
+            console.log(this);   // objj2
+            setTimeout(() => {
+                console.log(this);   // objj2（箭头函数没有自己的 this，this 指向外部作用域）
+            });
+        }
+    }
+    objj2.hello();
+//3.箭头函数+setTimeout箭头函数回调
+    const obj3 = {
+        hello: () => {
+            console.log(this);   // window
+            setTimeout(() => {
+                console.log(this);    // window
+            });
+        }
+    }
+    obj3.hello()
+//总结
+// 场景	                        this 指向	   核心原因
+// obj1.hello（普通函数）	     obj1	      普通函数，调用者是 obj1
+// obj1 中 setTimeout 普通回调	 window	      全局调用普通函数
+// obj2.hello（普通函数）	      obj2	      普通函数，调用者是 obj2
+// obj2 中 setTimeout 箭头回调	  obj2	      箭头函数继承外层 hello 的 this
+// obj3.hello（箭头函数）	      window	  箭头函数继承全局 this
+// obj3 中 setTimeout 箭头回调	  window	  继承外层 hello 的 this（window）
+
+
+//jsonp的缺点
+//1. 安全风险：JSONP 通过动态创建 <script> 标签来加载数据，这可能被恶意利用，导致 XSS（跨站脚本攻击）等安全问题。
+//2. 只能发送 GET 请求：JSONP 只能通过 GET 请求获取数据，   无法使用 POST、PUT、DELETE 等其他 HTTP 方法，这限制了其功能和适用场景。
+//3. 无法处理错误：JSONP 没有内置的错误处理机制，如果请求失败（如网络错误或服务器错误），客户端无法直接捕获错误信息，只能通过超时等方式间接判断请求是否成功，这不够可靠。
+//4. 依赖服务器支持：JSONP 需要服务器端配合，必须 返回特定格式的响应（即一个函数调用），这增加了实现的复杂性，并且不是所有服务器都支持 JSONP。  
+</script>

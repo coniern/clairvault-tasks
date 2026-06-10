@@ -1,0 +1,177 @@
+<script>
+//选择排序
+function selectionSort(arr){
+    let len=arr.length;
+    let minIndex,temp;
+    for(let i=0;i<len-1;i++){
+        minIndex=i;
+        for(let j=i+1;j<len;j++){
+            if(arr[j]<arr[minIndex]){
+                minIndex=j;
+            }
+        }
+        temp=arr[i];
+        arr[i]=arr[minIndex];
+        arr[minIndex]=temp;
+    }
+    return arr;
+}
+
+//二分查找
+function binarySearch(arr,target){
+    let left=0;
+    let right=arr.length-1;
+    while(left<=right){
+        let mid=Math.floor((left+right)/2);
+        if(arr[mid]===target){
+            return mid;
+        }else if(arr[mid]<target){
+            left=mid+1;
+        }else{
+            right=mid-1;
+        }
+    }
+    return -1;
+}
+
+//冒泡排序
+function bubbleSort(arr){
+    let len=arr.length;
+    let temp;
+    for(let i=0;i<len-1;i++){
+        for(let j=0;j<len-1-i;j++){
+            if(arr[j]>arr[j+1]){
+                temp=arr[j];
+                arr[j]=arr[j+1];
+                arr[j+1]=temp;
+            }
+        }
+    }
+    return arr;
+}
+
+
+//归并排序
+    // 完整的归并排序实现
+    function mergeSort(arr) {
+        // 1. 递归终止条件：数组长度≤1时，本身就是有序的
+        if (arr.length <= 1) return arr;
+
+        // 2. 拆分：将数组分成左右两部分
+        const mid = Math.floor(arr.length / 2);
+        const leftArr = mergeSort(arr.slice(0, mid)); // 递归排序左半部分
+        const rightArr = mergeSort(arr.slice(mid));   // 递归排序右半部分
+
+        // 3. 合并：将两个有序子数组合并为一个有序数组（核心）
+        return merge(leftArr, rightArr);
+    }
+
+    // 核心：合并两个有序数组为一个有序数组
+    function merge(leftArr, rightArr) {
+        let result = []; // 存储合并后的结果
+        let i = 0, j = 0; // 两个子数组的指针
+
+        // 双指针遍历，比较元素大小，按序放入结果
+        while (i < leftArr.length && j < rightArr.length) {
+            if (leftArr[i] <= rightArr[j]) {
+                result.push(leftArr[i]);
+                i++;
+            } else {
+                result.push(rightArr[j]);
+                j++;
+            }
+        }
+
+        // 处理剩余元素（左/右子数组可能有未遍历完的元素）
+        return result.concat(leftArr.slice(i)).concat(rightArr.slice(j));
+    }  
+
+//回文算法
+function palindrome(str){
+    var newstr= str.replace(/[^a-z0-9]/gi,'').toLowerCase();
+    // var reversedStr=newstr.split('').reverse().join('');
+    // return newstr===reversedStr;    
+    for(let i=0;i<newstr.length/2;i++){
+        if(newstr[i]!==newstr[newstr.length-1-i]){
+            return false;
+        }
+    }
+    return true;
+}  
+
+
+//爬楼梯
+function climbStairs(n){
+    if(n<=0) return 0;
+    if(n===1) return 1;
+    if(n===2) return 2;
+    let a=1,b=2,c;
+    for(let i=3;i<=n;i++){
+        // 爬到第i层的方法数等于爬到第(i-1)层和第(i-2)层的方法数之和
+        c=a+b;
+        a=b;
+        b=c;
+    }
+    return c;
+}
+
+//打家劫舍
+function rob(nums){
+    if(nums.length===0) return 0;
+    if(nums.length===1) return nums[0];
+    let prev=0, curr=0;
+    for(let num of nums){
+        let temp=curr;
+        // 当前最大金额等于之前的最大金额和当前房子金额之和，或者之前的最大金额（不抢当前房子）
+        curr=Math.max(prev+num, curr);
+        prev=temp; // 更新prev为之前的curr
+    }
+    return curr;
+}
+
+//使用最小花费爬楼梯
+function minCostClimbingStairs(cost){
+    let n=cost.length;
+    if(n===0) return 0;
+    if(n===1) return cost[0];
+    let prev=cost[0], curr=cost[1];
+    for(let i=2;i<n;i++){
+        let temp=curr;
+        // 爬到第i层的最小花费等于爬到第(i-1)层和第(i-2)层的最小花费加上当前层的花费
+        curr=Math.min(prev, curr)+cost[i];
+        prev=temp; // 更新prev为之前的curr
+    }
+    // 最后可以选择爬到最后一层或者直接跳过最后一层，所以返回两者的最小值
+    return Math.min(prev, curr);
+}
+//连续数列
+function maxSubArray(nums){
+    if(nums.length===0) return 0;
+    let maxSum=nums[0];
+    let currentSum=nums[0];
+    for(let i=1;i<nums.length;i++){
+        // 当前连续子数组的和要么是当前元素本身，要么是之前的和加上当前元素
+        currentSum=Math.max(nums[i], currentSum+nums[i]);
+        // 更新最大和
+        maxSum=Math.max(maxSum, currentSum);
+    }
+    return maxSum;
+}
+
+//三步问题
+function waysToStep(n){
+    if(n<=0) return 0;
+    if(n===1) return 1;
+    if(n===2) return 2;
+    if(n===3) return 4;
+    let a=1,b=2,c=4,d;
+    for(let i=4;i<=n;i++){
+        // 爬到第i层的方法数等于爬到第(i-1)、(i-2)和(i-3)层的方法数之和
+        d=a+b+c;
+        a=b;
+        b=c;
+        c=d;
+    }
+    return d;
+}
+</script>
