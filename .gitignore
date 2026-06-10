@@ -1,6 +1,8 @@
 node_modules/
 demo/node_modules/
 demo/dist/
+demo/.vscode/
+demo/src/面试/
 .trae/
 .DS_Store
 npm-debug.log*
